@@ -1,0 +1,19 @@
+generator:
+  # Ne garder que les 10 % de grilles les moins populaires (seuil calibré au démarrage).
+  max-quantile: 0.10
+  # max-score: -0.5   # seuil explicite, prioritaire sur max-quantile
+  max-attempts: 1000000
+  calibration-samples: 200000
+  exclude-past-winners: true
+# Poids issus de la phase 1 (rang 4+2) ; surchargeables ici.
+popularity:
+  weights:
+    number-up-to31: 0.113
+    seven: 0.094
+    thirteen: 0.057
+    consecutive-pair: -0.090
+    sum-per10: -0.024
+    multiple-of-five: -0.031
+    star-from10: -0.255
+    star-seven: 0.125
+    consecutive-stars: -0.146
