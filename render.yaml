@@ -1,0 +1,14 @@
+# Blueprint Render : déploie le générateur Euromillions depuis son Dockerfile.
+services:
+  - type: web
+    name: euromillions-generator
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./euromillions-generator
+    dockerfilePath: ./euromillions-generator/Dockerfile
+    healthCheckPath: /api/grids?count=1
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - euromillions-generator/**

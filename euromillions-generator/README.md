@@ -69,3 +69,11 @@ curl 'http://localhost:8080/api/grids?count=5'
 - Empreinte mesurée : environ 190 Mo de RAM après démarrage ; une instance à 512 Mo suffit.
 - Les paramètres se surchargent par variables d'environnement Spring, par exemple
   `GENERATOR_MAX_QUANTILE=0.05`. Aucun secret n'est nécessaire.
+
+### Render
+
+Le fichier `render.yaml` à la racine du dépôt décrit le service (offre gratuite, Francfort).
+Une fois ce fichier sur `master`, ouvrir
+<https://render.com/deploy?repo=https://github.com/tyvant/conference-demo>, se connecter et valider.
+Render reconstruit l'image à chaque push touchant `euromillions-generator/`. Sur l'offre gratuite,
+le service s'endort après 15 minutes sans trafic : la première requête suivante prend environ une minute.
