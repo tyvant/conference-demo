@@ -3,42 +3,57 @@ package com.perso.conferencedemo.controllers;
 import com.perso.conferencedemo.models.Speaker;
 import com.perso.conferencedemo.repositories.SpeakerRepository;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/speakers")
 public class SpeakersController {
-    @Autowired
-    SpeakerRepository speakerRepository;
+    private final SpeakerRepository speakerRepository;
+
+    public SpeakersController(SpeakerRepository speakerRepository) {
+        this.speakerRepository = speakerRepository;
+    }
 
     @GetMapping
-    public List<Speaker> list(){
+    public List<Speaker> list() {
         return speakerRepository.findAll();
     }
-    @GetMapping
-    @RequestMapping("{id}")
-    public Speaker get(@PathVariable Long id){
-        return speakerRepository.getOne(id);
+
+    @GetMapping("{id}")
+    public Speaker get(@PathVariable Long id) {
+        return findOrThrow(id);
     }
 
     @PostMapping
-    public Speaker create(@RequestBody final Speaker speaker){
+    @ResponseStatus(HttpStatus.CREATED)
+    public Speaker create(@RequestBody final Speaker speaker) {
         return speakerRepository.saveAndFlush(speaker);
     }
 
-    @RequestMapping(value="{id}", method = RequestMethod.DELETE)
-    public void delete(@PathVariable Long id){
-        //also need to check for children records before deleting
-        speakerRepository.deleteById(id);
+    @DeleteMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        Speaker speaker = findOrThrow(id);
+        if (speaker.getSessions() != null && !speaker.getSessions().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Speaker " + id + " is still assigned to sessions");
+        }
+        speakerRepository.delete(speaker);
     }
 
-    @RequestMapping(value="{id}", method = RequestMethod.PUT)
-    public  Speaker update(@PathVariable Long id, @RequestBody Speaker speaker){
-        Speaker existingSpeaker = speakerRepository.getOne(id);
-        BeanUtils.copyProperties(speaker, existingSpeaker,"speaker_id");
+    @PutMapping("{id}")
+    public Speaker update(@PathVariable Long id, @RequestBody Speaker speaker) {
+        Speaker existingSpeaker = findOrThrow(id);
+        BeanUtils.copyProperties(speaker, existingSpeaker, "speaker_id", "sessions");
         return speakerRepository.saveAndFlush(existingSpeaker);
+    }
+
+    private Speaker findOrThrow(Long id) {
+        return speakerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Speaker " + id + " not found"));
     }
 }
