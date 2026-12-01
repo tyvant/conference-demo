@@ -4,6 +4,8 @@ A small Spring Boot REST API for managing conference **sessions** and **speakers
 
 The Maven project lives in the [`conference-demo/`](conference-demo) folder.
 
+The repository also hosts an unrelated project, [`euromillions-generator/`](euromillions-generator): a Spring Boot generator of rarely played Euromillions grids (see its own README, in French).
+
 ## Requirements
 
 - Java 8 or newer
